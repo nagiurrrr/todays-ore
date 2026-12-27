@@ -137,7 +137,7 @@
     {"name":"Ilmenite","aka":"チタン鉄鉱","origin":"ノルウェー","hardness":"5〜6","mohs":5,"color":"#3A3A40","colorName":"黒","note":"チタンの原料","en":"Ilmenite","ja":"チタン鉄鉱","photo":"ilmenite.jpg"},
     {"name":"Pyrolusite","aka":"軟マンガン鉱","origin":"ドイツ","hardness":"6〜6.5","mohs":6,"color":"#4A4A4A","colorName":"黒","note":"マンガンの原料","en":"Pyrolusite","ja":"軟マンガン鉱","photo":"pyrolusite.jpg"},
     {"name":"Analcime","aka":"方沸石","origin":"イタリア","hardness":"5〜5.5","mohs":5,"color":"#EEEEE8","colorName":"無色","note":"丸っこい24面体","en":"Analcime","ja":"方沸石","photo":"analcime.jpg"},
-    {"name":"Demantoid","aka":"翠榴石","origin":"ロシア","hardness":"6.5〜7","mohs":6,"color":"#6AB03A","colorName":"黄緑","note":"虹色の輝きがダイヤ以上","en":"Demantoid","ja":"翠榴石","photo":"demantoid.jpg"},
+    {"name":"Demantoid","aka":"翠柘榴石","origin":"ロシア","hardness":"6.5〜7","mohs":6,"color":"#6AB03A","colorName":"黄緑","note":"虹色の輝きがダイヤ以上","en":"Demantoid","ja":"デマントイド","photo":"demantoid.jpg"},
     {"name":"Tsavorite","aka":"ツァボライト","origin":"ケニア","hardness":"7〜7.5","mohs":7,"color":"#2E9A4A","colorName":"緑","note":"緑のガーネット","en":"Tsavorite","ja":"ツァボライト","photo":"tsavorite.jpg"},
     {"name":"Spessartine","aka":"満礬柘榴石","origin":"ナミビア","hardness":"7〜7.5","mohs":7,"color":"#E8702A","colorName":"橙","note":"橙色のガーネット","en":"Spessartine","ja":"満礬柘榴石","photo":"spessartine.jpg"},
     {"name":"Goethite","aka":"針鉄鉱","origin":"アメリカ","hardness":"5〜5.5","mohs":5,"color":"#6A4A2A","colorName":"黒褐","note":"鉄さびの主成分","en":"Goethite","ja":"針鉄鉱","photo":"goethite.jpg"},
