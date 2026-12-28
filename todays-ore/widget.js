@@ -133,23 +133,30 @@ widget = {
     const [name, origin, hard, hv, color, cname, note, , aka, , url] = o;
     const low = f === "wide" && H < 160, middle = { verticalAlignment: Alignment.CenterVertically };
     // The other name, only where its line fits whole: it may step down to 10 sp to fit.
-    const hasSub = (room, minH) => !!aka && H >= minH * fs && (aka.length + 2) * 10 * fs * 1.05 <= room;
+    const hasSub = (room, minH) => !!aka && H >= minH * fs && (aka.length + 2) * 10 * fs * 1.1 <= room;
     const sub = (room, minH) => hasSub(room, minH) ? say("（" + aka + "）", 13, Normal, K.soft, M, { autoSize: TextAutoSize.StepBased({ minFontSize: 10, maxFontSize: 13 }) }) : null;
     const photo = s => Box(M.size(s).clip(RoundedCornerShape(12)).clickable(openUrl(pageOf(o))).semantics({ contentDescription: name + "の写真" }), { contentAlignment: Alignment.Center },
       url ? Image(url, M.size(s), { contentScale: ContentScale.Crop }) : gem(color, s));
     const shuffle = (s = 40) => disc("shuffle", "別の石", action("next"), K.accent, K.onAccent, M, s);
     const lab = room => { const t = room >= 80 * fs ? "今日の鉱石" : "今日の石"; return room >= t.length * 15 * fs * 1.05 ? say(t, 15, Normal, K.soft, M.weight(1)) : Spacer(M.weight(1)); };
     const heroLine = (room, k = 0.85) => { const s = [34, 28, 20, 17, 15].find(s => wOf(name) * s <= room * k / fs) ?? 13; return say(name, s, Bold, K.ink, M, { autoSize: TextAutoSize.StepBased({ minFontSize: 10, maxFontSize: s }) }); };
-    const hardLine = lw => { const t = "硬度 " + hard + "・" + cname; return t.length * 15 * fs <= lw * 0.9 ? t : "硬度 " + hard; };
     const root = (...parts) => Surface({ color: K.ground, contentColor: K.ink }, Column(M.fillMaxSize().padding(E), parts));
-    const ROWS = [["硬度", hard, true], ["産地", origin, false], ["色", cname, false], ["メモ", note, false]];
+    // The note leads the list: small and tall show only the first rows without a scroll.
+    const ROWS = [["メモ", note, true], ["硬度", hard, false], ["産地", origin, false], ["色", cname, false]];
+    const noteFits = wOf(note) * 11 * fs * 1.05 <= W - 2 * E;
+    const noteLine = (m, max = 15, more) => say(note, max, SemiBold, K.ink, m, { autoSize: TextAutoSize.StepBased({ minFontSize: 10, maxFontSize: max }), ...more });
     const tw = 48 * Math.min(fs, 1.3), tagged = W - 2 * E - tw - 12 >= 120 * fs;
     const line = r => tagged ? Row(M.fillMaxWidth(), { ...middle, horizontalArrangement: Arrangement.spacedBy(12) }, tag(K, r[0], tw, r[2], 13), say(r[1], 15, r[2] ? SemiBold : Medium, K.ink, M.weight(1), { maxLines: 2 }))
-      : say(r[0] === "メモ" ? r[1] : r[0] + "　" + r[1], 13, Medium, K.ink, M.fillMaxWidth(), { maxLines: 4 });
+      : r[0] === "メモ" && noteFits ? noteLine(M.fillMaxWidth(), 13) : say(r[0] === "メモ" ? r[1] : r[0] + "　" + r[1], 13, Medium, K.ink, M.fillMaxWidth(), { maxLines: 4 });
     const list = (m, room, pitch) => { const k = Math.min(ROWS.length, fits(room, pitch, ctx)); return LazyColumn(m, items(ROWS, { key: r => r[0] }, r => Box(M.fillMaxWidth().fillParentMaxHeight(1 / k), { contentAlignment: Alignment.CenterStart }, line(r)))); };
 
-    if (low) return Surface({ color: K.ground, contentColor: K.ink }, Row(M.fillMaxSize().padding({ horizontal: E }), { ...middle, horizontalArrangement: Arrangement.spacedBy(12) },
-      fox(44), W >= 330 ? photo(48) : null, Column(M.weight(1), { verticalArrangement: Arrangement.spacedBy(2) }, heroLine(W - 2 * E - (W >= 330 ? 180 : 120)), say(origin, 13, Normal, K.soft, M), say("硬度 " + hard, 13, Normal, K.soft, M)), shuffle()));
+    if (low) {
+      const roomy = W >= 330, fx = roomy ? 44 : 28, room = W - 2 * E - fx - 52 - (roomy ? 60 : 0) - 12;
+      const facts = origin + "・硬度 " + hard, short = "硬度 " + hard;
+      return Surface({ color: K.ground, contentColor: K.ink }, Row(M.fillMaxSize().padding({ horizontal: E }), { ...middle, horizontalArrangement: Arrangement.spacedBy(12) },
+        fox(fx), roomy ? photo(48) : null, Column(M.weight(1), { verticalArrangement: Arrangement.spacedBy(2) }, heroLine(room),
+          noteLine(M), say(wOf(facts) * 13 * fs <= room * 0.95 ? facts : short, 13, Normal, K.soft)), shuffle()));
+    }
 
     if (f === "small") {
       // The photo gives way to a long name.
@@ -161,18 +168,20 @@ widget = {
     }
     if (f === "wide") {
       // The label column is only as wide as the name needs at 20 sp (and its other name), so the photo gets the rest; the note on a dark strip at its foot.
-      const avail = W - 2 * E - 12, need = Math.max(wOf(name) * 20 * fs / 0.95, aka ? (aka.length + 2) * 10.5 * fs : 0, origin.length * 13 * fs, 100);
+      const avail = W - 2 * E - 12, need = Math.max(wOf(name) * 20 * fs / 0.95, aka ? (aka.length + 2) * 11 * fs : 0, origin.length * 13 * fs, 100);
       const lw = Math.min(need, avail * 0.6), pw = avail - lw - 24;
-      // The note on one line, a little smaller if need be. In the narrowest cell, where it would break inside a word, it gives way to the photo.
-      const noteText = note.length * 10 * fs * 1.05 <= pw ? say(note, 13, Normal, Color.White, M, { autoSize: TextAutoSize.StepBased({ minFontSize: 10, maxFontSize: 13 }) }) : null;
-      const panel = Box(M.weight(1).fillMaxHeight().clip(RoundedCornerShape(16)).background(K.box).clickable(openUrl(pageOf(o))).semantics({ contentDescription: name + "の写真、" + note }), { contentAlignment: Alignment.BottomStart },
-        url ? Image(url, M.fillMaxSize(), { contentScale: ContentScale.Crop }) : Box(M.fillMaxSize().padding({ top: 10 }), { contentAlignment: Alignment.TopCenter }, gem(color, 36)),
-        noteText ? Box(M.fillMaxWidth().background(Color(0xB0241910)).padding({ horizontal: 12, vertical: 8 }), noteText) : null);
-      return root(Row(M.fillMaxSize(), { horizontalArrangement: Arrangement.spacedBy(12) },
+      const panel = Box(M.weight(1).fillMaxHeight().clip(RoundedCornerShape(16)).background(K.box).clickable(openUrl(pageOf(o))).semantics({ contentDescription: name + "の写真" }), { contentAlignment: Alignment.Center },
+        url ? Image(url, M.fillMaxSize(), { contentScale: ContentScale.Crop }) : gem(color, 56));
+      // The note has a line of its own over the full width, so it shows in every cell and for every ore; the color stands at its end where both fit.
+      const full = W - 2 * E, both = (wOf(note) * 15 + wOf(cname) * 13) * fs * 1.05 + 12 <= full, roomy = H >= 216 * fs;
+      const facts = origin + "・硬度 " + hard, one = wOf(facts) * 13 * fs <= lw * 0.95;
+      return root(Row(M.fillMaxWidth().weight(1), { horizontalArrangement: Arrangement.spacedBy(12) },
         Column(M.width(lw).fillMaxHeight(), Row(M.fillMaxWidth(), { ...middle, horizontalArrangement: Arrangement.spacedBy(8) }, fox(H >= 190 * fs ? 42 : 32), shuffle(36)), Spacer(M.height(6)),
-          heroLine(lw, 0.95), sub(lw, 170), Spacer(M.weight(1)), H >= 190 * fs ? [say(origin, origin.length * 15 * fs <= lw * 0.95 ? 15 : 13, Normal, K.soft, M, { maxLines: 2 }), Spacer(M.height(4)),
-          say(hardLine(lw), 15, SemiBold, K.ink, M, { maxLines: 2 })] : [origin.length * 13 * fs <= lw * 0.9 ? say(origin, 13, Normal, K.soft) : null, say("硬度" + hard, 13, Normal, K.soft)]),
-        panel));
+          heroLine(lw, 0.95), sub(lw, 170), Spacer(M.weight(1)), roomy ? [say(origin, origin.length * 15 * fs <= lw * 0.95 ? 15 : 13, Normal, K.soft), Spacer(M.height(4)), say("硬度 " + hard, 15, SemiBold, K.ink)]
+            : one ? say(facts, 13, Normal, K.soft)
+            : [H >= 196 * fs && wOf(origin) * 13 * fs <= lw ? say(origin, 13, Normal, K.soft) : null, say("硬度 " + hard, 13, Normal, K.soft)]),
+        panel), Spacer(M.height(6)),
+        Row(M.fillMaxWidth(), { ...middle, horizontalArrangement: Arrangement.spacedBy(12) }, noteLine(M.weight(1)), both ? say(cname, 13, Normal, K.soft) : null));
     }
     const big = f === "large", gs = big && H >= 330 ? 56 : 0, high = big ? 44 : 40, banner = !big && H >= 380 * fs ? 72 : 0;
     const bannerBox = banner ? Box(M.fillMaxWidth().height(banner).clip(RoundedCornerShape(12)).background(K.box).clickable(openUrl(pageOf(o))).semantics({ contentDescription: name + "の写真" }), { contentAlignment: Alignment.Center },
@@ -183,7 +192,7 @@ widget = {
       Row(M.fillMaxWidth().height(12), { horizontalArrangement: Arrangement.spacedBy(4) }, Array.from({ length: 10 }, (_, i) => Box(M.weight(1).fillMaxHeight().background(i < hv ? K.accent : K.track, RoundedCornerShape(6)))))) : null;
     const room = H - 2 * E - 44 - Math.max(gs, 40 * fs + (hasSub(W - 2 * E - (gs ? gs + 12 : 0), 330) ? 20 * fs : 0)) - (scale ? 49 : 0) - (banner ? banner + 8 : 0) - 16 - high - 8;
     const rows = big && room >= ROWS.length * 37 * fs ? Column(M.weight(1), { verticalArrangement: Arrangement.SpaceEvenly }, ROWS.map(r => Box(M.fillMaxWidth().heightIn({ min: 36 }), { contentAlignment: Alignment.CenterStart }, line(r))))
-      : list(M.weight(1), room, tagged ? 48 : W >= 170 ? 40 : 56);
+      : list(M.weight(1), room, tagged ? 48 : W >= 170 ? (noteFits ? 32 : 40) : 56);
     return root(Row(M.fillMaxWidth(), { ...middle, horizontalArrangement: Arrangement.spacedBy(8) }, lab(W - 2 * E - 48), fox(40)), Spacer(M.height(4)), heroRow,
       bannerBox ? [Spacer(M.height(8)), bannerBox] : null, scale ? [Spacer(M.height(12)), scale] : null, Spacer(M.height(8)), rows, Spacer(M.height(8)), pill("別の石", action("next"), K.accent, K.onAccent, M.fillMaxWidth(), high));
   },
