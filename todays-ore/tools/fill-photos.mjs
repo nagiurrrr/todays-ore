@@ -15,7 +15,7 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const LIST = join(ROOT, "ores.json"), DIR = join(ROOT, "photos");
-const UA = "warawa-widgets/1.0 (https://github.com/nagiurrrr/warawa-widgets; photo prefetch for a home screen widget)";
+const UA = "todays-ore/1.0 (https://github.com/nagiurrrr/todays-ore; photo prefetch for a home screen widget)";
 const WIDTH = 500, FORCE = process.argv.includes("--force");
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 

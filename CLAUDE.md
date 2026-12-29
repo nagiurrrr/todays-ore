@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-このリポジトリは、Claude で作った Android ホーム画面ウィジェット（わらわウィジェット）のコード置き場。
+このリポジトリは、Claude で作った Android ホーム画面ウィジェット「今日の鉱石」のコード置き場。
 ウィジェットは `raw.githubusercontent.com` からこのリポジトリのファイル（icon.png、ores.json、写真）を読む。
 
 ## 作るときの方針

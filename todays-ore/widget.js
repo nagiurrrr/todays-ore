@@ -6,11 +6,11 @@ const M = Modifier, P = ColorProvider, { Normal, Medium, SemiBold, Bold } = Font
 // Walnut and amber, to sit with the wooden shelf and warm wall of the person's wallpaper. Dark mode stays close to the day's walnut.
 const K = { ground: P("#6E5442", "#644B3B"), ink: P("#FFFFFF", "#FFFFFF"), soft: P("#F4E9DA", "#EDE0CE"), muted: P("#EADCC9", "#DCCBB5"), box: P("#86694F", "#7C604A"), line: P("#BBA088", "#A88D75"),
   accent: P("#F2B35E", "#F2B35E"), onAccent: P("#2E2118", "#2E2118"), track: P("#9A7C62", "#8C705A") };
-const ICON = "https://raw.githubusercontent.com/nagiurrrr/warawa-widgets/main/icon.png";
-const LIST = "https://raw.githubusercontent.com/nagiurrrr/warawa-widgets/main/todays-ore/ores.json";
+const ICON = "https://raw.githubusercontent.com/nagiurrrr/todays-ore/main/icon.png";
+const LIST = "https://raw.githubusercontent.com/nagiurrrr/todays-ore/main/todays-ore/ores.json";
 // Photos are fetched ahead of time by the repository's own GitHub Action (todays-ore/tools/fill-photos.mjs)
 // and kept beside the list, so the phone asks Wikipedia nothing: it loads them from the same place as the icon.
-const PHOTOS = "https://raw.githubusercontent.com/nagiurrrr/warawa-widgets/main/todays-ore/photos/";
+const PHOTOS = "https://raw.githubusercontent.com/nagiurrrr/todays-ore/main/todays-ore/photos/";
 // Ores drawn ahead and kept on the phone, for the next days and taps; the most names remembered as seen.
 const QN = 8, SEEN_MAX = 1500;
 // The ore's day starts at 5 in the morning, not at midnight.
